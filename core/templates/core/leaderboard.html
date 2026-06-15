@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSRF Token for Django Security -->
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Leaderboard | Adulting Quest</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #f4efe9 0%, #ebe3f0 100%);
+            min-height: 100vh;
+            padding: 32px 24px;
+            color: #2d3a46;
+        }
+
+        /* Main container - soft pastel card */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.1), 0 4px 14px rgba(0, 0, 0, 0.04);
+            padding: 32px 36px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(215, 195, 230, 0.5);
+        }
+
+        /* Navigation Bar - Pastel Elegant */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding-bottom: 24px;
+            margin-bottom: 28px;
+            border-bottom: 2px solid #f0e5f5;
+        }
+
+        .navbar h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #b993d0, #86b3cf);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar h3 i {
+            background: none;
+            color: #b58fcf;
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 8px 4px;
+            color: #5e6c7e;
+            transition: 0.2s;
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a i {
+            font-size: 0.9rem;
+            color: #ab93c2;
+        }
+
+        .nav-links a.active {
+            color: #9b7bc2;
+            border-bottom-color: #cfb4e8;
+        }
+
+        .nav-links a.active i {
+            color: #b28bdb;
+        }
+
+        .nav-links a:hover {
+            color: #836eaa;
+            border-bottom-color: #dec5f0;
+        }
+
+        /* Header Section */
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .leaderboard-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #6a5685, #9f82c4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .leaderboard-header h1 i {
+            background: none;
+            color: #e8c98b;
+            font-size: 2.2rem;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .subhead {
+            color: #7a6a91;
+            font-weight: 500;
+            margin-top: 10px;
+            font-size: 1rem;
+            background: #f8f3fe;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Leaderboard list styling */
+        .leaderboard-list {
+            margin-top: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Individual leader item - pastel cards */
+        .leader-item {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 0 0 1px #f0e6f8;
+            backdrop-filter: blur(2px);
+        }
+
+        .leader-item:hover {
+            transform: translateX(6px);
+            background: #fffdfe;
+            box-shadow: 0 8px 22px -8px rgba(120, 90, 150, 0.15), 0 0 0 1px #e2d2f0;
+        }
+
+        /* Rank styling */
+        .leader-rank {
+            font-size: 1.6rem;
+            font-weight: 700;
+            width: 70px;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Info area */
+        .leader-info {
+            margin-left: 18px;
+        }
+
+        .leader-info h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #3c2f4a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leader-info h4 i {
+            font-size: 0.9rem;
+            color: #b69ad4;
+        }
+
+        .leader-info p {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #aa98c2;
+            background: #f3edfc;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            margin-top: 6px;
+        }
+
+        /* XP styling */
+        .leader-xp {
+            font-weight: 800;
+            font-size: 1.2rem;
+            background: linear-gradient(145deg, #f7f2ff, #f0e8fa);
+            padding: 10px 22px;
+            border-radius: 60px;
+            color: #6f5593;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: inset 0 0 0 1px #ffffff80, 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .leader-xp i {
+            font-size: 1rem;
+            color: #e7b85e;
+        }
+
+        /* Special medal themes for top 3 */
+        .leader-item.gold {
+            background: linear-gradient(115deg, #fffaf0, #fff7e8);
+            border-left: 6px solid #f5c542;
+            box-shadow: 0 6px 14px -5px rgba(235, 190, 70, 0.2);
+        }
+
+        .leader-item.silver {
+            background: linear-gradient(115deg, #fafaff, #f5f2fc);
+            border-left: 6px solid #c0cbd6;
+        }
+
+        .leader-item.bronze {
+            background: linear-gradient(115deg, #fffaf5, #fef5ea);
+            border-left: 6px solid #dcb57c;
+        }
+
+        /* Emoji + rank numbers */
+        .leader-rank .rank-number {
+            font-size: 1rem;
+            font-weight: 700;
+            background: #ece2f5;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            color: #6e5490;
+        }
+
+        /* empty state */
+        .empty-leaderboard {
+            text-align: center;
+            padding: 60px 20px;
+            background: #fbf9fe;
+            border-radius: 48px;
+            color: #aa97c4;
+        }
+
+        .empty-leaderboard i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .empty-leaderboard p {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* footer / note */
+        .leader-footer {
+            margin-top: 32px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #b1a2c4;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 680px) {
+            .container {
+                padding: 24px 20px;
+            }
+            .navbar {
+                flex-direction: column;
+                gap: 14px;
+            }
+            .leader-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+            .leader-rank {
+                width: auto;
+                margin-bottom: 6px;
+            }
+            .leader-xp {
+                align-self: flex-end;
+                font-size: 1rem;
+                padding: 6px 18px;
+            }
+            .leaderboard-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* micro animations */
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .leader-item {
+            animation: fadeSlide 0.35s ease-out forwards;
+            opacity: 0;
+        }
+
+        .leader-item:nth-child(1) { animation-delay: 0.05s; }
+        .leader-item:nth-child(2) { animation-delay: 0.1s; }
+        .leader-item:nth-child(3) { animation-delay: 0.15s; }
+        .leader-item:nth-child(4) { animation-delay: 0.2s; }
+        .leader-item:nth-child(5) { animation-delay: 0.25s; }
+        .leader-item:nth-child(6) { animation-delay: 0.3s; }
+        .leader-item:nth-child(7) { animation-delay: 0.35s; }
+        .leader-item:nth-child(8) { animation-delay: 0.4s; }
+        .leader-item:nth-child(9) { animation-delay: 0.45s; }
+        .leader-item:nth-child(10) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <h3><i class="fas fa-seedling"></i> Adulting Quest</h3>
+            <div class="nav-links">
+                <a href="{% url 'dashboard' %}"><i class="fas fa-chalkboard-user"></i> Dashboard</a>
+                <a href="{% url 'leaderboard' %}" class="active"><i class="fas fa-trophy"></i> Leaderboard</a>
+                <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </nav>
+
+        <div class="leaderboard-header">
+            <h1>
+                <i class="fas fa-crown"></i> 
+                Global Leaderboard
+                <i class="fas fa-chart-line"></i>
+            </h1>
+            <div class="subhead">
+                <i class="fas fa-calendar-week"></i> Weekly standings · Mastering adult skills
+            </div>
+        </div>
+
+        <div class="leaderboard-list">
+            {% for profile in top_students %}
+                <div class="leader-item 
+                    {% if forloop.counter == 1 %}gold
+                    {% elif forloop.counter == 2 %}silver
+                    {% elif forloop.counter == 3 %}bronze{% endif %}">
+                    
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <span class="leader-rank">
+                            {% if forloop.counter == 1 %}
+                                <i class="fas fa-medal" style="color: #f5b042;"></i> 
+                            {% elif forloop.counter == 2 %}
+                                <i class="fas fa-medal" style="color: #b0bfd0;"></i>
+                            {% elif forloop.counter == 3 %}
+                                <i class="fas fa-medal" style="color: #dc9e6a;"></i>
+                            {% else %}
+                                <span class="rank-number">{{ forloop.counter }}</span>
+                            {% endif %}
+                        </span>
+                        <div class="leader-info">
+                            <h4>
+                                <i class="fas fa-user-astronaut"></i> 
+                                {{ profile.user.username }}
+                            </h4>
+                            <p><i class="fas fa-chart-simple"></i> Level {{ profile.level }}</p>
+                        </div>
+                    </div>
+                    <div class="leader-xp">
+                        <i class="fas fa-star"></i> 
+                        {{ profile.total_xp }} XP
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-leaderboard">
+                    <i class="fas fa-rocket"></i>
+                    <p>✨ No students have earned XP yet.</p>
+                    <p style="font-size: 0.85rem; margin-top: 8px;">Be the first to start your adulting quest!</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if top_students %}
+            <div class="leader-footer">
+                <span><i class="fas fa-fire"></i> Keep grinding, champions!</span>
+                <span><i class="fas fa-sparkle"></i> Updated in real-time</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Additional tiny script for dynamic glow / pastel interactive effect (just for polish) -->
+    <script>
+        // A subtle effect to add a soft spark on hover for leader items (purely aesthetic)
+        const items = document.querySelectorAll('.leader-item');
+        items.forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                item.style.transition = 'all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+            });
+        });
+
+        // add user greeting based on Django user? optional - but keep lightweight
+        console.log("Adulting Quest Leaderboard — Pastel Professional Theme Active");
+    </script>
+</body>
+</html>

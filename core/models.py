@@ -17,11 +17,23 @@ class Challenge(models.Model):
         ('email', '📧 Email Etiquette'),
         ('time', '⏱️ Time Management'),
     ]
+    ANSWER_CHOICES = [
+        ('A', 'Option A'), ('B', 'Option B'), ('C', 'Option C'), ('D', 'Option D')
+    ]
+
     title = models.CharField(max_length=100)
     description = models.TextField()
     category = models.CharField(max_length=10, choices=CATEGORY_CHOICES)
     xp_reward = models.IntegerField(default=10)
     is_active = models.BooleanField(default=True)
+
+    # 🌟 NEW QUIZ FIELDS 🌟
+    question_text = models.TextField(default="What is the best practice for this skill?")
+    option_a = models.CharField(max_length=200, default="Option A")
+    option_b = models.CharField(max_length=200, default="Option B")
+    option_c = models.CharField(max_length=200, default="Option C")
+    option_d = models.CharField(max_length=200, default="Option D")
+    correct_answer = models.CharField(max_length=1, choices=ANSWER_CHOICES, default='A')
 
     def __str__(self):
         return self.title
